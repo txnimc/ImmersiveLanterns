@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "toni.immersivelanterns.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+  ],
+  "client": [
+    "client.LivingEntityRendererAccessor",
+    "client.MinecraftMixin",
+    "client.ModelPartAccessor",
+    "client.PlayerMixin",
+    "client.PlayerRendererMixin",
+    "client.compat.SodiumDynamicLightsMixin"
+  ],
+  "server": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

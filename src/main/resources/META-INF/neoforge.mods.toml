@@ -1,46 +1,30 @@
 modLoader = "javafml"
-loaderVersion="[1,)"
-license="${license}"
-showAsResourcePack=false
-
-issueTrackerURL = "https://github.com/${github}/${name}/issues"
+loaderVersion = "[1,)"
+license = "${license}"
 
 [[mods]]
-modId="${id}"
-version="${modversion}"
-displayName="${display_name}"
-authors="${author}"
-description="${description}"
-logoFile="assets/${namespace}/textures/mod_logo.png"
-displayURL = "https://github.com/${github}/${name}/"
+modId = "${id}"
+version = "${version}"
+displayName = "${name}"
+authors = "${author}"
+displayURL = "${homepage}"
+${icon_key} = "assets/immersivelanterns/icon.png"
+description = '''${description}'''
+displayTest = "IGNORE_ALL_VERSION"
 
 [[mixins]]
-config = "mixins.${id}.json"
+config = "immersivelanterns.mixins.json"
 
-[[dependencies."${id}"]]
-modId="minecraft"
-mandatory=true
-versionRange="${mc}"
-ordering="NONE"
-side="BOTH"
+[[dependencies.${id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${mc},${mc_next})"
+ordering = "NONE"
+side = "BOTH"
 
-[[dependencies."${id}"]]
-modId="txnilib"
-mandatory=true
-versionRange="*"
-ordering="NONE"
-side="BOTH"
-
-[[dependencies."${id}"]]
-modId="accessories"
-mandatory=true
-versionRange="*"
-ordering="NONE"
-side="BOTH"
-
-[[dependencies."${id}"]]
-modId="sodiumdynamiclights"
-mandatory=true
-versionRange="*"
-ordering="NONE"
-side="CLIENT"
+[[dependencies.${id}]]
+modId = "txnilib"
+type = "required"
+versionRange = "[2.0.0,)"
+ordering = "AFTER"
+side = "BOTH"

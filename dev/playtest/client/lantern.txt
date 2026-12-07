@@ -1,0 +1,40 @@
+# A lantern in the hotbar hangs from the hip and lights the player; the one in the hand does not hang.
+
+cmd gamemode creative @a
+cmd tp @a 0.5 -60 0.5 -90 0
+cmd time set midnight
+cmd item replace entity @a hotbar.0 with minecraft:stick
+cmd item replace entity @a hotbar.3 with minecraft:stick
+slot 1
+wait 40
+java mod_loaded
+java shown none
+java light 0
+camera back
+wait 20
+shot 1_no_lantern
+cmd item replace entity @a hotbar.3 with minecraft:lantern
+wait 40
+java shown lantern
+java light 15
+shot 2_lantern_back
+camera front
+wait 20
+shot 3_lantern_front
+cmd item replace entity @a hotbar.3 with minecraft:soul_lantern
+wait 40
+java shown soul_lantern
+java light 10
+shot 4_soul_lantern
+# in the hand: lit, but not on the hip
+slot 4
+wait 40
+java shown none
+java light 10
+shot 5_in_hand
+slot 1
+cmd item replace entity @a hotbar.3 with minecraft:stick
+wait 40
+java shown none
+java light 0
+logged director_ran /\[playtest\] finished/

@@ -1,0 +1,20 @@
+# With Curios: a lantern in the belt slot hangs from the hip and lights the player, the hotbar has none.
+
+cmd gamemode creative @a
+cmd tp @a 0.5 -60 0.5 -90 0
+cmd time set midnight
+cmd item replace entity @a hotbar.0 with minecraft:stick
+cmd item replace entity @a hotbar.3 with minecraft:stick
+slot 1
+wait 40
+java mod_loaded
+java shown none
+java light 0
+cmd curios replace belt 0 @a[limit=1] with minecraft:lantern
+wait 60
+java shown lantern
+java light 15
+camera front
+wait 20
+shot belt_lantern
+logged director_ran /\[playtest\] finished/

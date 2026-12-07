@@ -1,8 +1,12 @@
-﻿{
+{
   "replace": false,
   "values": [
     "minecraft:lantern",
-    "minecraft:soul_lantern"
+    "minecraft:soul_lantern",
+    {
+      "id": "#minecraft:lanterns",
+      "required": false
+    }
   ],
   "fabric:load_conditions": {
     "condition": "fabric:all_mods_loaded",
