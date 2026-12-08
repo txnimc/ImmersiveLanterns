@@ -25,14 +25,56 @@
       {
         "targets": "all",
         "mode": "client",
-        "script": "client/smoke.txt"
+        "script": "client/lantern.txt",
+        "fresh": true
+      },
+      {
+        "targets": [
+          "1.21.1-fabric",
+          "1.21.1-neoforge"
+        ],
+        "mode": "client",
+        "script": "client/belt_accessories.txt",
+        "fresh": true
+      },
+      {
+        "targets": [
+          "1.20.1-forge",
+          "26.3-neoforge",
+          "26.1.2-neoforge"
+        ],
+        "mode": "client",
+        "script": "client/belt_curios.txt",
+        "fresh": true
       }
     ],
     "lantern": [
       {
         "targets": "all",
         "mode": "client",
-        "script": "client/lantern.txt"
+        "script": "client/lantern.txt",
+        "fresh": true
+      }
+    ],
+    "belt": [
+      {
+        "targets": [
+          "1.21.1-fabric",
+          "1.21.1-neoforge"
+        ],
+        "mode": "client",
+        "script": "client/belt_accessories.txt",
+        "fresh": true
+      },
+      {
+        "targets": [
+          "1.20.1-forge",
+          "26.3-neoforge",
+          "26.1.2-neoforge"
+        ],
+        "mode": "client",
+        "script": "client/belt_curios.txt",
+        "fresh": true
       }
     ]
   }

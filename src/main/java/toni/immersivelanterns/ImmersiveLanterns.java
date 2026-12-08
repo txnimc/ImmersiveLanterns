@@ -1,7 +1,6 @@
 package toni.immersivelanterns;
 
 import toni.immersivelanterns.platform.Platform;
-import toni.immersivelanterns.playtest.PlaytestBoot;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,7 +18,6 @@ public final class ImmersiveLanterns {
 
     public static void init(Platform platform) {
         Platform.set(platform);
-        PlaytestBoot.init();
         LOG.info("{} loaded on {}", NAME, platform.loader());
     }
 }
