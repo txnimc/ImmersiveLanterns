@@ -1,7 +1,7 @@
 # Olive's Immersive Lanterns
 
 Carry a lantern and it lights your way: a lantern anywhere in your hotbar hangs from your hip, swings as you move
-and gives off light. Formerly Toni's Immersive Lanterns.
+and gives off light.
 
 - **Hotbar**: any lantern in the hotbar is lit and shown on the hip (the one in your hand is drawn in the hand).
 - **Belt slot (optional)**: with [Accessories](https://modrinth.com/mod/accessories) or
