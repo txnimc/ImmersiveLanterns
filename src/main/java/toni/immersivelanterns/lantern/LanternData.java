@@ -14,6 +14,9 @@ public final class LanternData {
     public float xAngle, xVel, zAngle, zVel;
     public boolean wasCrouching;
     public Vec3 lastHipPosition;
+    /** The hip's smoothed speed in blocks a second, and the body's direction at the last update. */
+    public Vec3 hipVelocity = Vec3.ZERO;
+    public float lastYaw;
     public long lastUpdateNanos;
 
     public interface Holder {

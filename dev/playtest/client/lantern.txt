@@ -19,7 +19,8 @@ java shown lantern
 java light 15
 shot 2_lantern_back
 camera front
-wait 20
+wait 60
+java settled
 shot 3_lantern_front
 cmd item replace entity @a hotbar.3 with minecraft:soul_lantern
 wait 40

@@ -11,7 +11,8 @@
     "client.ModelPartAccessor",
     "client.PlayerMixin",
     "client.PlayerRendererMixin",
-    "client.compat.SodiumDynamicLightsMixin"
+    "client.compat.DynamicLightsMixin",
+    "client.compat.IrisHeldItemMixin"
   ],
   "server": [
   ],

@@ -7,8 +7,10 @@ and gives off light. Formerly Toni's Immersive Lanterns.
 - **Belt slot (optional)**: with [Accessories](https://modrinth.com/mod/accessories) or
   [Curios](https://modrinth.com/mod/curios) installed, a lantern can be worn in the belt slot to free the hotbar slot.
   Neither mod is required.
-- **Light**: the light itself comes from [Sodium Dynamic Lights](https://modrinth.com/mod/sodium-dynamic-lights).
-  Without it the lantern is only shown.
+- **Light**: the light itself comes from [Sodium Dynamic Lights](https://modrinth.com/mod/sodium-dynamic-lights)
+  or [LambDynamicLights](https://modrinth.com/mod/lambdynamiclights). Without one of them the lantern is only shown.
+- **Shaders**: with Iris (or Oculus), shader packs that light the world from held items treat the carried lantern as
+  held in the off hand.
 - **Client side**: works on vanilla servers. On a server without the mod you see your own hotbar lantern; other
   players' lanterns are shown when they wear them in an Accessories or Curios slot (those mods sync it).
 - Options (`config/immersivelanterns-client.toml`): hotbar lanterns, left-handed, back lanterns, swinging physics,

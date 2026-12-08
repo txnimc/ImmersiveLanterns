@@ -28,20 +28,42 @@ public final class ImmersiveLanternsClient {
             int luminance = toni.immersivelanterns.lantern.Lanterns.luminance(player);
             String detail = "lantern light " + luminance;
             boolean ok = luminance == level;
-            if (Platform.get().isModLoaded("sodium_dynamic_lights")) {
-                try {
-                    double seen = (double) Class.forName("toni.immersivelanterns.compat.DynamicLights")
-                        .getMethod("lightAt", net.minecraft.core.BlockPos.class).invoke(null, player.blockPosition().above());
+            try {
+                var pos = player.blockPosition().above();
+                Double seen = null;
+                if (Platform.get().isModLoaded("sodium_dynamic_lights")) {
+                    seen = (double) Class.forName("toni.immersivelanterns.compat.DynamicLights")
+                        .getMethod("lightAt", net.minecraft.core.BlockPos.class).invoke(null, pos);
+                } else {
+                    Class<?> lamb = null;
+                    try {
+                        lamb = Class.forName("dev.lambdaurora.lambdynlights.LambDynLights");
+                    } catch (ClassNotFoundException ignored) {
+                    }
+                    if (lamb != null) {
+                        Object mod = lamb.getMethod("get").invoke(null);
+                        seen = (double) lamb.getMethod("getDynamicLightLevel", net.minecraft.core.BlockPos.class).invoke(mod, pos);
+                        detail += ", LambDynamicLights";
+                    }
+                }
+                if (seen == null) {
+                    detail += ", no dynamic lights mod";
+                } else {
                     detail += ", dynamic light at the player " + seen;
                     ok &= Math.abs(seen - level) < 2.5;
-                } catch (Throwable e) {
-                    ok = false;
-                    detail += ", " + e;
                 }
-            } else {
-                detail += ", no dynamic lights mod";
+            } catch (Throwable e) {
+                ok = false;
+                detail += ", " + e;
             }
             return PlaytestChecks.result(ok, detail);
+        });
+        // settled: standing still, the lantern hangs straight down (and the physics gave real numbers)
+        PlaytestChecks.register("settled", () -> {
+            var data = toni.immersivelanterns.lantern.LanternData.of(net.minecraft.client.Minecraft.getInstance().player);
+            boolean ok = Float.isFinite(data.xAngle) && Float.isFinite(data.zAngle) && Float.isFinite(data.xVel) && Float.isFinite(data.zVel)
+                && Math.abs(data.xAngle) < 0.15f && Math.abs(data.zAngle) < 0.15f;
+            return PlaytestChecks.result(ok, "angles " + data.xAngle + " " + data.zAngle + ", speeds " + data.xVel + " " + data.zVel);
         });
         // accessories_equip <item id>: puts that item in a free Accessories slot of the player (on the integrated server)
         PlaytestChecks.registerWithArgument("accessories_equip", id -> {
