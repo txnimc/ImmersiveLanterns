@@ -2,15 +2,11 @@
 
 ## 2.0.0
 
-- Renamed to Olive's Immersive Lanterns.
-- A lantern anywhere in the hotbar is now lit and shown on the hip. Accessories and Curios are optional: with one of
-  them installed the lantern can still be worn in the belt slot.
-- Works on vanilla servers (client side).
-- The light now comes from Sodium Dynamic Lights or LambDynamicLights.
-- More realistic swinging: the lantern reacts to speeding up, stopping, turning, jumping and landing.
-- Copper lanterns are supported on 26.x.
-- Now for Minecraft 26.3, 26.1.2, 1.21.1 (Fabric, NeoForge) and 1.20.1 (Fabric, Forge).
-- No longer needs Forge Config API Port.
+- Modernize on new template
+- Update to 26.4
+- Renamed to Olive's Immersive Lanterns
+- Lanterns in the hotbar show on your hip, Curios/Accessories optional
+- Reworked lantern physics, copper lantern support
 
 ## 1.0.6
 
