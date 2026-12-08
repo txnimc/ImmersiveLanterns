@@ -124,7 +124,7 @@ public final class LanternPhysics {
 
         data.zAngle = (float) z;
         data.xAngle = (float) x;
-        data.zVel = Mth.clamp((float) zVel, -MAX_SPEED, MAX_SPEED);
-        data.xVel = Mth.clamp((float) xVel, -MAX_SPEED, MAX_SPEED);
+        data.zVel = Math.clamp((float) zVel, -MAX_SPEED, MAX_SPEED);
+        data.xVel = Math.clamp((float) xVel, -MAX_SPEED, MAX_SPEED);
     }
 }

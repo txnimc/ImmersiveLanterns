@@ -1,3 +1,4 @@
 [
-  {"from": "getSelectedSlot()", "to": "selected", "when": "<1.21.5"}
+  {"from": "getSelectedSlot()", "to": "selected", "when": "<1.21.5"},
+  {"from": "Math.clamp(", "to": "Mth.clamp(", "when": "<26.4"}
 ]
