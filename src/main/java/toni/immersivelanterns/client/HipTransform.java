@@ -61,23 +61,35 @@ public final class HipTransform {
         rotate(pose, new Quaternionf().rotationX(Mth.PI));
     }
 
-    /** min x, y, z and max x, y, z of a part's cubes (with the origin always inside, as the 1.x versions had it). */
+    /** The vanilla player body: 8 wide, 12 tall, 4 deep, hanging down from the neck. */
+    private static final float[] VANILLA_BODY = {-4, 0, -2, 4, 12, 2};
+
+    /**
+     * min x, y, z and max x, y, z of a part's cubes (with the origin always inside, as the 1.x versions had it).
+     * A body with no cubes of its own (seen with Customizable Player Models bridged into Fresh Animations) gets the vanilla body box:
+     * an empty box would put the lantern at the neck, beside the head.
+     */
     private static float[] boxOf(ModelPart part) {
         float[] box = new float[6];
+        boolean found = false;
         // Entity Model Features replaces the body with a part whose cubes are in its children
         if (part.getClass().getSimpleName().contains("EMFModelPart")) {
             var parts = new ArrayList<ModelPart>();
             parts.add(part);
             parts.addAll(((ModelPartAccessor) (Object) part).immersiveLanterns$children().values());
             for (ModelPart each : parts) {
-                for (ModelPart.Cube cube : ((ModelPartAccessor) (Object) each).immersiveLanterns$cubes())
+                for (ModelPart.Cube cube : ((ModelPartAccessor) (Object) each).immersiveLanterns$cubes()) {
                     grow(box, cube, each.x, each.y, each.z);
+                    found = true;
+                }
             }
         } else {
-            for (ModelPart.Cube cube : ((ModelPartAccessor) (Object) part).immersiveLanterns$cubes())
+            for (ModelPart.Cube cube : ((ModelPartAccessor) (Object) part).immersiveLanterns$cubes()) {
                 grow(box, cube, 0, 0, 0);
+                found = true;
+            }
         }
-        return box;
+        return found && box[4] - box[1] >= 1 ? box : VANILLA_BODY.clone();
     }
 
     private static void grow(float[] box, ModelPart.Cube cube, float x, float y, float z) {

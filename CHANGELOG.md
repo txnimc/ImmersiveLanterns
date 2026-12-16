@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1
+
+- Fix the lantern showing beside the head with Customizable Player Models and Fresh Animations player packs
+
 ## 2.0.0
 
 - Modernize on new template
