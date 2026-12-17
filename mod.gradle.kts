@@ -36,3 +36,11 @@ repositories {
     // Sodium Dynamic Lights 2.0.0, the same way (local:sodium_dynamic_lights:<version>+<target>).
     flatDir { dirs(rootProject.file("../sodium-dynamic-lights/dist")) }
 }
+
+repositories {
+    // TxniLib and the other ol1v3 mods (group dev.ol1v3)
+    maven("https://maven.ol1v3.dev/releases") {
+        name = "ol1v3"
+        content { includeGroup("dev.ol1v3") }
+    }
+}
