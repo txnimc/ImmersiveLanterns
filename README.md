@@ -24,7 +24,7 @@ Built from one source tree for Fabric, NeoForge and Forge across Minecraft versi
 
 | Minecraft | Loaders |
 |---|---|
-| 26.4 | Fabric, NeoForge |
+| 26.4.1 | Fabric, NeoForge |
 | 26.1.2 | Fabric, NeoForge |
 | 1.21.1 | Fabric, NeoForge |
 | 1.20.1 | Fabric, Forge |
@@ -35,5 +35,5 @@ Needs JDK 25 for Gradle (other JDKs are downloaded as needed).
 
 ```
 ./gradlew dist          # all jars into dist/
-./gradlew :26.4-fabric:runClient
+./gradlew :26.4.1-fabric:runClient
 ```

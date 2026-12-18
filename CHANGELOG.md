@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.2
+
+- Updated to 26.4.1
+
 ## 2.0.1
 
 - Fix the lantern showing beside the head with Customizable Player Models and Fresh Animations player packs
