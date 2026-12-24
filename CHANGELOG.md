@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.3
+
+- Fix lanterns in accessory slots being drawn twice with Accessorify
+
 ## 2.0.2
 
 - Updated to 26.4.1

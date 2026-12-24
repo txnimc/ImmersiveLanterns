@@ -21,6 +21,9 @@ public final class AccessorySlots {
     private static boolean checked;
     private static Method accessoriesGet, accessoriesIsEquipped;
     private static Method curiosGet, curiosResolve, curiosIsEquipped;
+    private static Method rendererOf, noRenderer, reloadRenderers;
+    /** A renderer that a reload did not replace (Accessories' option to draw items with no renderer): left alone. */
+    private static Object kept;
 
     private AccessorySlots() {
     }
@@ -61,21 +64,51 @@ public final class AccessorySlots {
             curiosGet = null;
             ImmersiveLanterns.LOG.warn("Accessory slots are not used: {}", e.toString());
         }
+        if (!found[0].isEmpty() && player.level().isClientSide())
+            keepAccessoriesFromDrawing(found[0].getItem());
         return found[0];
     }
 
     /**
      * Accessories draws any item worn in a slot itself. The hip lantern is drawn by this mod, so lanterns are
-     * registered there as items without a renderer.
+     * registered there as items without a renderer. Accessories only reads its registrations on a resource reload,
+     * and other mods (Accessorify) bind their own lantern renderer when a world is joined, so this is checked
+     * whenever a worn lantern is drawn and the renderers are reloaded when another one has taken its place.
      */
-    private static void hideAccessoriesOwnRendering() {
+    private static void keepAccessoriesFromDrawing(Item lantern) {
+        if (rendererOf == null)
+            return;
         try {
-            Method noRenderer = Class.forName("io.wispforest.accessories.api.client.AccessoriesRendererRegistry").getMethod("registerNoRenderer", Item.class);
+            Object renderer = rendererOf.invoke(null, lantern);
+            // no renderer is an EmptyRenderer, or null in the 1.20.1 versions
+            if (renderer == null || renderer == kept || renderer.getClass().getSimpleName().equals("EmptyRenderer"))
+                return;
             for (Item item : BuiltInRegistries.ITEM) {
                 if (Lanterns.isLantern(new ItemStack(item)))
                     noRenderer.invoke(null, item);
             }
+            reloadRenderers.invoke(null);
+            if (rendererOf.invoke(null, lantern) == renderer)
+                kept = renderer;
         } catch (Throwable e) {
+            rendererOf = null;
+            ImmersiveLanterns.LOG.warn("Accessories may draw belt lanterns a second time: {}", e.toString());
+        }
+    }
+
+    private static void lookUpAccessoriesRenderers() {
+        try {
+            Class<?> registry = Class.forName("io.wispforest.accessories.api.client.AccessoriesRendererRegistry");
+            noRenderer = registry.getMethod("registerNoRenderer", Item.class);
+            reloadRenderers = registry.getMethod("onReload");
+            // getRender in the 1.20.1 versions
+            try {
+                rendererOf = registry.getMethod("getRenderer", Item.class);
+            } catch (NoSuchMethodException e) {
+                rendererOf = registry.getMethod("getRender", Item.class);
+            }
+        } catch (Throwable e) {
+            rendererOf = null;
             ImmersiveLanterns.LOG.warn("Accessories may draw belt lanterns a second time: {}", e.toString());
         }
     }
@@ -94,7 +127,7 @@ public final class AccessorySlots {
                 accessoriesIsEquipped = capability.getMethod("isEquipped", Predicate.class);
                 accessoriesGet = capability.getMethod("get", LivingEntity.class);
                 if (Platform.get().isClient())
-                    hideAccessoriesOwnRendering();
+                    lookUpAccessoriesRenderers();
             } catch (Throwable e) {
                 accessoriesGet = null;
                 ImmersiveLanterns.LOG.warn("Accessories is installed, but its API is not the one {} knows: {}", ImmersiveLanterns.NAME, e.toString());
