@@ -1,0 +1,42 @@
+# What a lantern on the hip costs: seen from behind, without and with it.
+
+until chunks
+hud off
+cmd time set 18000
+cmd weather clear
+[>=1.21.11] cmd gamerule advance_time false
+[<1.21.11] cmd gamerule doDaylightCycle false
+[>=1.21.11] cmd gamerule spawn_mobs false
+[<1.21.11] cmd gamerule doMobSpawning false
+cmd gamemode creative @a
+cmd tp @a 0.5 -60 0.5 -90 0
+cmd item replace entity @a hotbar.0 with minecraft:stick
+cmd item replace entity @a hotbar.3 with minecraft:stick
+slot 1
+camera back
+until still
+until chunks
+wait 40
+java shown none
+until calm
+perf start warmup
+wait 200
+perf stop
+until calm
+perf start none
+wait 200
+perf stop
+
+cmd item replace entity @a hotbar.3 with minecraft:lantern
+wait 40
+java shown lantern
+until calm
+perf start lantern
+wait 200
+perf stop
+
+cmd item replace entity @a hotbar.3 with minecraft:stick
+camera first
+
+# limits, well clear of what a Ryzen 7 5800X with a Radeon 7800 XT needs
+compare lantern none frame_avg <= 40%
