@@ -1,12 +1,12 @@
 package toni.immersivelanterns.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Vector3f;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
-import org.joml.Quaternionf;
 import toni.immersivelanterns.foundation.config.AllConfigs;
 import toni.immersivelanterns.mixin.client.ModelPartAccessor;
 
@@ -22,7 +22,7 @@ public final class HipTransform {
     /** Armor on the legs or chest pushes the lantern out a little, so it does not sink into the armor. */
     public static boolean wearsArmor(Player player) {
         var chest = player.getItemBySlot(EquipmentSlot.CHEST);
-        return !player.getItemBySlot(EquipmentSlot.LEGS).isEmpty() || (!chest.isEmpty() && !chest.is(Items.ELYTRA));
+        return !player.getItemBySlot(EquipmentSlot.LEGS).isEmpty() || (!chest.isEmpty() && chest.getItem() != Items.ELYTRA);
     }
 
     /** Moves the pose from the model's origin to the lantern block's origin, swing included. */
@@ -36,12 +36,9 @@ public final class HipTransform {
 
         pose.translate(0.5f, LANTERN_TOP, 0.5f);
         float xRot = zAngle + Math.min(0, rightLeg.xRot / 3) - (back ? -0.1f : 0.1f) - body.xRot;
-        rotate(pose, new Quaternionf().rotationZYX(xAngle, 0f, xRot));
+        pose.mulPose(Vector3f.ZP.rotation(xAngle));
+        pose.mulPose(Vector3f.XP.rotation(xRot));
         pose.translate(-0.5f, -LANTERN_TOP, -0.5f);
-    }
-
-    private static void rotate(PoseStack pose, Quaternionf rotation) {
-        pose.mulPose(rotation);
     }
 
     /** A point of a model part, given as a share of its box on each axis (-1 to 1 and beyond). */
@@ -54,7 +51,7 @@ public final class HipTransform {
             Mth.lerp((-yPercent + 1) / 2, box[1], box[4]),
             Mth.lerp((-zPercent + 1) / 2, box[2], box[5]));
         pose.scale(8, 8, 8);
-        rotate(pose, new Quaternionf().rotationX(Mth.PI));
+        pose.mulPose(Vector3f.XP.rotation((float) Math.PI));
     }
 
     /** The vanilla player body: 8 wide, 12 tall, 4 deep, hanging down from the neck. */
@@ -72,7 +69,11 @@ public final class HipTransform {
         if (part.getClass().getSimpleName().contains("EMFModelPart")) {
             var parts = new ArrayList<ModelPart>();
             parts.add(part);
+            //? if >=1.17 {
             parts.addAll(((ModelPartAccessor) (Object) part).immersiveLanterns$children().values());
+            //?} else {
+            /*parts.addAll(((ModelPartAccessor) (Object) part).immersiveLanterns$children());
+            *///?}
             for (ModelPart each : parts) {
                 for (ModelPart.Cube cube : ((ModelPartAccessor) (Object) each).immersiveLanterns$cubes()) {
                     grow(box, cube, each.x, each.y, each.z);

@@ -1,4 +1,6 @@
 [
+  {"from": "player.getInventory()", "to": "player.inventory", "when": "<1.17"},
+  {"regex": "\\bLanternBlock\\b", "to": "Lantern", "when": "<1.17"},
   {"from": "getSelectedSlot()", "to": "selected", "when": "<1.21.5"},
   {"from": "Math.clamp(", "to": "Mth.clamp(", "when": "<26.4"},
   {"from": "org.slf4j.LoggerFactory", "to": "org.apache.logging.log4j.LogManager", "when": "<1.17"},

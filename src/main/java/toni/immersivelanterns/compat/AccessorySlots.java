@@ -1,9 +1,7 @@
 package toni.immersivelanterns.compat;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import toni.immersivelanterns.ImmersiveLanterns;
 import toni.immersivelanterns.lantern.Lanterns;
@@ -12,18 +10,22 @@ import toni.immersivelanterns.platform.Platform;
 import java.lang.reflect.Method;
 import java.util.Optional;
 import java.util.function.Predicate;
+//? if fabric && <1.17 {
+/*import java.util.function.BiFunction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
+*///?}
 
 /**
- * Lanterns worn in a slot of Accessories or Curios. Both mods are optional and are asked by name, so nothing here
- * needs them to build or to run. If a mod's API is not the one expected, that is logged once and the mod is ignored.
+ * Lanterns worn in a slot of Trinkets (Fabric) or Curios (Forge). Both mods are optional and are asked by name, so
+ * nothing here needs them to build or to run. If a mod's API is not the one expected, that is logged once and the mod
+ * is ignored. Neither mod draws an item that has no renderer of its own, so only the hip lantern is seen.
  */
 public final class AccessorySlots {
     private static boolean checked;
-    private static Method accessoriesGet, accessoriesIsEquipped;
-    private static Method curiosGet, curiosResolve, curiosIsEquipped;
-    private static Method rendererOf, noRenderer, reloadRenderers;
-    /** A renderer that a reload did not replace (Accessories' option to draw items with no renderer): left alone. */
-    private static Object kept;
+    private static Method trinketsGet, trinketsSearch;
+    private static Object curiosHelper;
+    private static Method curiosFind;
 
     private AccessorySlots() {
     }
@@ -35,7 +37,7 @@ public final class AccessorySlots {
             lookUp();
         }
 
-        if (accessoriesGet == null && curiosGet == null)
+        if (trinketsGet == null && curiosFind == null)
             return ItemStack.EMPTY;
 
         ItemStack[] found = {ItemStack.EMPTY};
@@ -47,104 +49,94 @@ public final class AccessorySlots {
         };
 
         try {
-            if (accessoriesGet != null) {
-                Object capability = accessoriesGet.invoke(null, player);
-                if (capability != null)
-                    accessoriesIsEquipped.invoke(capability, lantern);
+            if (trinketsGet != null) {
+                Object worn = trinketsGet.invoke(null, player);
+                //? if fabric && <1.17 {
+                /*if (worn != null) {
+                    Container slots = (Container) trinketsSearch.invoke(worn);
+                    for (int i = 0; i < slots.getContainerSize() && !lantern.test(slots.getItem(i)); i++);
+                }
+                *///?} else {
+                if (worn instanceof Optional<?> optional && optional.isPresent())
+                    trinketsSearch.invoke(optional.get(), lantern);
+                //?}
             }
-            if (found[0].isEmpty() && curiosGet != null) {
-                Object inventory = curiosGet.invoke(null, player);
-                if (curiosResolve != null)
-                    inventory = curiosResolve.invoke(inventory);
-                if (inventory instanceof Optional<?> optional && optional.isPresent())
-                    curiosIsEquipped.invoke(optional.get(), lantern);
-            }
+            if (curiosFind != null)
+                curiosFind.invoke(curiosHelper, lantern, player);
         } catch (Throwable e) {
-            accessoriesGet = null;
-            curiosGet = null;
+            trinketsGet = null;
+            curiosFind = null;
             ImmersiveLanterns.LOG.warn("Accessory slots are not used: {}", e.toString());
         }
-        if (!found[0].isEmpty() && player.level().isClientSide())
-            keepAccessoriesFromDrawing(found[0].getItem());
         return found[0];
     }
 
-    /**
-     * Accessories draws any item worn in a slot itself. The hip lantern is drawn by this mod, so lanterns are
-     * registered there as items without a renderer. Accessories only reads its registrations on a resource reload,
-     * and other mods (Accessorify) bind their own lantern renderer when a world is joined, so this is checked
-     * whenever a worn lantern is drawn and the renderers are reloaded when another one has taken its place.
-     */
-    private static void keepAccessoriesFromDrawing(Item lantern) {
-        if (rendererOf == null)
-            return;
-        try {
-            Object renderer = rendererOf.invoke(null, lantern);
-            // no renderer is an EmptyRenderer, or null in the 1.20.1 versions
-            if (renderer == null || renderer == kept || renderer.getClass().getSimpleName().equals("EmptyRenderer"))
-                return;
-            for (Item item : BuiltInRegistries.ITEM) {
-                if (Lanterns.isLantern(new ItemStack(item)))
-                    noRenderer.invoke(null, item);
-            }
-            reloadRenderers.invoke(null);
-            if (rendererOf.invoke(null, lantern) == renderer)
-                kept = renderer;
-        } catch (Throwable e) {
-            rendererOf = null;
-            ImmersiveLanterns.LOG.warn("Accessories may draw belt lanterns a second time: {}", e.toString());
-        }
-    }
-
-    private static void lookUpAccessoriesRenderers() {
-        try {
-            Class<?> registry = Class.forName("io.wispforest.accessories.api.client.AccessoriesRendererRegistry");
-            noRenderer = registry.getMethod("registerNoRenderer", Item.class);
-            reloadRenderers = registry.getMethod("onReload");
-            // getRender in the 1.20.1 versions
-            try {
-                rendererOf = registry.getMethod("getRenderer", Item.class);
-            } catch (NoSuchMethodException e) {
-                rendererOf = registry.getMethod("getRender", Item.class);
-            }
-        } catch (Throwable e) {
-            rendererOf = null;
-            ImmersiveLanterns.LOG.warn("Accessories may draw belt lanterns a second time: {}", e.toString());
-        }
-    }
-
-    /** Puts a lantern in a free Accessories slot of this (server side) player. For the playtests. */
-    public static boolean equipWithAccessories(Player player, ItemStack lantern) throws ReflectiveOperationException {
-        Class<?> capability = Class.forName("io.wispforest.accessories.api.AccessoriesCapability");
-        Object worn = capability.getMethod("get", LivingEntity.class).invoke(null, player);
-        return worn != null && capability.getMethod("attemptToEquipAccessory", ItemStack.class).invoke(worn, lantern) != null;
-    }
-
     private static void lookUp() {
-        if (Platform.get().isModLoaded("accessories")) {
+        if (Platform.get().isModLoaded("trinkets")) {
             try {
-                Class<?> capability = Class.forName("io.wispforest.accessories.api.AccessoriesCapability");
-                accessoriesIsEquipped = capability.getMethod("isEquipped", Predicate.class);
-                accessoriesGet = capability.getMethod("get", LivingEntity.class);
-                if (Platform.get().isClient())
-                    lookUpAccessoriesRenderers();
+                Class<?> api = Class.forName("dev.emi.trinkets.api.TrinketsApi");
+                Class<?> component = Class.forName("dev.emi.trinkets.api.TrinketComponent");
+                //? if fabric && <1.17 {
+                /*trinketsSearch = component.getMethod("getInventory");
+                trinketsGet = api.getMethod("getTrinketComponent", Player.class);
+                *///?} else {
+                trinketsSearch = component.getMethod("isEquipped", Predicate.class);
+                trinketsGet = api.getMethod("getTrinketComponent", LivingEntity.class);
+                //?}
             } catch (Throwable e) {
-                accessoriesGet = null;
-                ImmersiveLanterns.LOG.warn("Accessories is installed, but its API is not the one {} knows: {}", ImmersiveLanterns.NAME, e.toString());
+                trinketsGet = null;
+                warn("Trinkets", e);
             }
         }
         if (Platform.get().isModLoaded("curios")) {
             try {
-                Class<?> api = Class.forName("top.theillusivec4.curios.api.CuriosApi");
-                Method get = api.getMethod("getCuriosInventory", LivingEntity.class);
-                // Forge 1.20.1 answers with its LazyOptional, later versions with an Optional
-                curiosResolve = get.getReturnType() == Optional.class ? null : get.getReturnType().getMethod("resolve");
-                curiosIsEquipped = Class.forName("top.theillusivec4.curios.api.type.capability.ICuriosItemHandler").getMethod("isEquipped", Predicate.class);
-                curiosGet = get;
+                curiosHelper = Class.forName("top.theillusivec4.curios.api.CuriosApi").getMethod("getCuriosHelper").invoke(null);
+                curiosFind = Class.forName("top.theillusivec4.curios.api.type.util.ICuriosHelper")
+                    .getMethod("findEquippedCurio", Predicate.class, LivingEntity.class);
             } catch (Throwable e) {
-                curiosGet = null;
-                ImmersiveLanterns.LOG.warn("Curios is installed, but its API is not the one {} knows: {}", ImmersiveLanterns.NAME, e.toString());
+                curiosFind = null;
+                warn("Curios", e);
             }
         }
+    }
+
+    //? if fabric && <1.17 {
+    /*// Asks Trinkets for the belt slot and lets lanterns into it. Later versions read both from data/trinkets.
+    public static void addTrinketsBelt() {
+        if (!Platform.get().isModLoaded("trinkets"))
+            return;
+        try {
+            Class<?> slots = Class.forName("dev.emi.trinkets.api.TrinketSlots");
+            // does nothing when another mod has added the slot already
+            slots.getMethod("addSlot", String.class, String.class, ResourceLocation.class)
+                .invoke(null, "legs", "belt", new ResourceLocation("trinkets", "textures/item/empty_trinket_slot_belt.png"));
+            Object belt = slots.getMethod("getSlotFromName", String.class, String.class).invoke(null, "legs", "belt");
+            var canEquip = belt.getClass().getField("canEquip");
+            @SuppressWarnings("unchecked")
+            var others = (BiFunction<Object, ItemStack, Boolean>) canEquip.get(belt);
+            BiFunction<Object, ItemStack, Boolean> withLanterns = (slot, stack) -> Lanterns.isLantern(stack) || others.apply(slot, stack);
+            canEquip.set(belt, withLanterns);
+        } catch (Throwable e) {
+            warn("Trinkets", e);
+        }
+    }
+    *///?}
+
+    //? if forge {
+    /*// The message that asks Curios for the belt slot (these versions have no data file for it).
+    public static Object curiosBelt() {
+        try {
+            Class<?> preset = Class.forName("top.theillusivec4.curios.api.SlotTypePreset");
+            Object builder = preset.getMethod("getMessageBuilder").invoke(preset.getField("BELT").get(null));
+            return builder.getClass().getMethod("build").invoke(builder);
+        } catch (Throwable e) {
+            warn("Curios", e);
+            return null;
+        }
+    }
+    *///?}
+
+    private static void warn(String mod, Throwable e) {
+        ImmersiveLanterns.LOG.warn("{} is installed, but its API is not the one {} knows: {}", mod, ImmersiveLanterns.NAME, e.toString());
     }
 }

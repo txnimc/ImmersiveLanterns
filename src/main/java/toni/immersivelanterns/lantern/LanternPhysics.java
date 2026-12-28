@@ -15,7 +15,8 @@ import toni.immersivelanterns.foundation.config.AllConfigs;
  * per frame and player by real time, in small fixed steps, so it swings the same at any frame rate.
  */
 public final class LanternPhysics {
-    private static final float MAX_ANGLE = Mth.PI / 3;
+    private static final float DEG_TO_RAD = (float) (Math.PI / 180), RAD_TO_DEG = (float) (180 / Math.PI);
+    private static final float MAX_ANGLE = (float) Math.PI / 3;
     private static final float MAX_SPEED = 14f;
     /** Gravity over chain length: a swing of a little over a second. */
     private static final double GRAVITY = 9.81;
@@ -41,7 +42,7 @@ public final class LanternPhysics {
         if (seconds < 0.001)
             return;
 
-        float yaw = Mth.lerp(partialTick, player.yBodyRotO, player.yBodyRot) * Mth.DEG_TO_RAD;
+        float yaw = Mth.lerp(partialTick, player.yBodyRotO, player.yBodyRot) * DEG_TO_RAD;
         Vec3 forward = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
         Vec3 right = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw));
         Vec3 hip = player.getPosition(partialTick).add(right.scale(0.25));
@@ -60,7 +61,7 @@ public final class LanternPhysics {
         }
 
         // the body turned: the swing stays where it was in the world
-        float turn = Mth.wrapDegrees((yaw - oldYaw) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
+        float turn = Mth.wrapDegrees((yaw - oldYaw) * RAD_TO_DEG) * DEG_TO_RAD;
         if (Math.abs(turn) < 1.0f) {
             float cos = Mth.cos(turn), sin = Mth.sin(turn);
             float z = data.zAngle * cos + data.xAngle * sin;

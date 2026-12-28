@@ -10,6 +10,7 @@ wait 40
 java mod_loaded
 java shown none
 java light 0
+java iris_light 0
 camera back
 wait 20
 shot 1_no_lantern
@@ -22,6 +23,15 @@ camera front
 wait 60
 java settled
 shot 3_lantern_front
+java iris_light 15
+java back true
+java left true
+camera back
+wait 20
+shot 3b_back_left
+camera front
+java back false
+java left false
 cmd item replace entity @a hotbar.3 with minecraft:soul_lantern
 wait 40
 java shown soul_lantern

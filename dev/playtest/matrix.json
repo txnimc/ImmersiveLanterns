@@ -31,14 +31,11 @@
       {
         "targets": [
           "1.19.2-fabric",
-          "1.19.2-forge",
           "1.18.2-fabric",
-          "1.18.2-forge",
-          "1.16.5-fabric",
-          "1.16.5-forge"
+          "1.16.5-fabric"
         ],
         "mode": "client",
-        "script": "client/belt_accessories.txt",
+        "script": "client/belt_trinkets.txt",
         "fresh": true
       },
       {
@@ -64,14 +61,11 @@
       {
         "targets": [
           "1.19.2-fabric",
-          "1.19.2-forge",
           "1.18.2-fabric",
-          "1.18.2-forge",
-          "1.16.5-fabric",
-          "1.16.5-forge"
+          "1.16.5-fabric"
         ],
         "mode": "client",
-        "script": "client/belt_accessories.txt",
+        "script": "client/belt_trinkets.txt",
         "fresh": true
       },
       {

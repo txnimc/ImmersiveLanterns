@@ -30,17 +30,14 @@ val t = extra["target"] as ModTarget
 // }
 
 repositories {
-    // TxniLib 2.0.0 is not published yet: its jars come from the sibling project's dist/ folder
-    // (coordinates local:txnilib:<version>+<target>). Replace with Modrinth coordinates once released.
-    flatDir { dirs(rootProject.file("../txnilib/dist")) }
-    // Sodium Dynamic Lights 2.0.0, the same way (local:sodium_dynamic_lights:<version>+<target>).
-    flatDir { dirs(rootProject.file("../sodium-dynamic-lights/dist")) }
+    // TxniLib's and Sodium Dynamic Lights' builds for these versions, from the clones beside this one (`gradlew dist`)
+    flatDir { dirs(rootProject.file("../txnilib/dist"), rootProject.file("../sodium-dynamic-lights/dist")) }
 }
 
 repositories {
-    // TxniLib and the other ol1v3 mods (group dev.ol1v3)
-    maven("https://maven.ol1v3.dev/releases") {
-        name = "ol1v3"
-        content { includeGroup("dev.ol1v3") }
+    // Cardinal Components, a library of Trinkets (dev runs on 1.16.5: the one inside Trinkets fails with this Fabric API)
+    maven("https://maven.ladysnake.org/releases") {
+        name = "Ladysnake"
+        content { includeGroup("io.github.onyxstudios.Cardinal-Components-API") }
     }
 }

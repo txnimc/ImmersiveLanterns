@@ -9,6 +9,9 @@ public final class ImmersiveLanternsClient {
 
     public static void init() {
         toni.immersivelanterns.foundation.config.AllConfigs.register();
+        //? if fabric && >=1.17 {
+        toni.immersivelanterns.compat.LambDynamicLights.register();
+        //?}
         ImmersiveLanterns.LOG.info("{} client ready", ImmersiveLanterns.NAME);
     }
 }

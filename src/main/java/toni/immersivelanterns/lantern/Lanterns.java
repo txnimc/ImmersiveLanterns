@@ -9,7 +9,7 @@ import toni.immersivelanterns.compat.AccessorySlots;
 import toni.immersivelanterns.foundation.config.AllConfigs;
 
 /**
- * Which lantern a player carries. A lantern in a belt slot of Accessories or Curios comes first; without those mods,
+ * Which lantern a player carries. A lantern in a belt slot of Trinkets or Curios comes first; without those mods,
  * or with the slot empty, the first lantern in the hotbar. Everything here is known to the client alone, so it works
  * on a server without the mod: there, the hotbar is only known for your own player.
  */
@@ -17,7 +17,7 @@ public final class Lanterns {
     private Lanterns() {
     }
 
-    /** Lanterns, soul lanterns, copper lanterns, and any mod's block that is a lantern. */
+    /** Lanterns, soul lanterns, and any mod's block that is a lantern. */
     public static boolean isLantern(ItemStack stack) {
         return !stack.isEmpty() && stack.getItem() instanceof BlockItem item && item.getBlock() instanceof LanternBlock;
     }

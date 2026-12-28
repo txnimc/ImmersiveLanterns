@@ -1,5 +1,4 @@
-# With Accessories: a lantern in the belt slot hangs from the hip and lights the player, the hotbar has none.
-# Run with --fresh: a second run finds the slot taken.
+# With Trinkets: a lantern in the belt slot hangs from the hip and lights the player, the hotbar has none.
 
 cmd gamemode creative @a
 cmd tp @a 0.5 -60 0.5 -90 0
@@ -11,7 +10,7 @@ wait 40
 java mod_loaded
 java shown none
 java light 0
-java accessories_equip lantern
+java trinkets_equip minecraft:lantern
 wait 60
 java shown lantern
 java light 15

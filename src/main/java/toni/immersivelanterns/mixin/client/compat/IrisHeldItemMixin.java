@@ -15,7 +15,7 @@ import toni.immersivelanterns.lantern.Lanterns;
  * that is really in the off hand is left alone when it gives light itself.
  */
 @Pseudo
-@Mixin(targets = "net.irisshaders.iris.uniforms.IdMapUniforms$HeldItemSupplier")
+@Mixin(targets = "net.coderbot.iris.uniforms.IdMapUniforms$HeldItemSupplier")
 public class IrisHeldItemMixin {
     @Redirect(method = "update", remap = false, require = 0, at = @At(value = "INVOKE", remap = true,
             target = "Lnet/minecraft/client/player/LocalPlayer;getItemInHand(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;"))

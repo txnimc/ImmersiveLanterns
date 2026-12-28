@@ -12,6 +12,9 @@ public final class FabricEntry implements ModInitializer, Platform {
     @Override
     public void onInitialize() {
         ImmersiveLanterns.init(this);
+        //? if <1.17 {
+        /*toni.immersivelanterns.compat.AccessorySlots.addTrinketsBelt();
+        *///?}
     }
 
     @Override
