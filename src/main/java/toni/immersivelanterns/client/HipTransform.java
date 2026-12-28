@@ -41,11 +41,7 @@ public final class HipTransform {
     }
 
     private static void rotate(PoseStack pose, Quaternionf rotation) {
-        //? if >=26.3 {
-        pose.rotate(rotation);
-        //?} else {
-        /*pose.mulPose(rotation);
-        *///?}
+        pose.mulPose(rotation);
     }
 
     /** A point of a model part, given as a share of its box on each axis (-1 to 1 and beyond). */
