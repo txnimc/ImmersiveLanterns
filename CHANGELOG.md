@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.3 for older versions
+
+- Port to 1.19.2, 1.18.2 and 1.16.5
+- The belt slot works with Trinkets on Fabric and Curios on Forge
+
 ## 2.0.3
 
 - Fix lanterns in accessory slots being drawn twice with Accessorify
